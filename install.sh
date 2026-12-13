@@ -97,7 +97,7 @@ main
 	build.c.flags -O2 -march=native
 	
 	build.cxx.compiler clang++	
-	build.cxx.flags -O2 -march=native
+	build.cxx.flags -O2 -march=native -stdlib=libc++
 
 	build.jobs 6
 }
