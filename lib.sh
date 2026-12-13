@@ -2,7 +2,7 @@
 
 # lib.sh
 #
-# Several utils for zorn-manager scripts and zorn-packages build.sh
+# Several utils for knapp-manager scripts and knapp-packages build.sh
 #
 # Copyright (C) 2026 Miguel Barbosa (hltloop)
 # This program is free software: you can redistribute it and/or modify
@@ -18,17 +18,17 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-# zorn-manager
+# knapp-manager
 
 check_root() # {{{
 {
 	if [ "$(id -u)" -ne 0 ]; then
-		printf 'zorn.packages: ERROR: this command must be ran with root privileges\n'
+		printf 'knapp-packages: ERROR: this command must be ran with root privileges\n'
 		exit 1
 	fi
 } # }}}
 
-# zorn-packages
+# knapp-packages
 
 reset_logs()
 {

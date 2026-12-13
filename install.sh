@@ -1,12 +1,12 @@
 #!/bin/sh
 
-readonly ETC='/etc/zorn'
-readonly CACHE='/var/cache/zorn'
-readonly LIBEXEC='/usr/libexec/zorn'
-readonly LIB='/usr/lib/zorn/'
+readonly ETC='/etc/knapp'
+readonly CACHE='/var/cache/knapp'
+readonly LIBEXEC='/usr/libexec/knapp'
+readonly LIB='/usr/lib/knapp/'
 
-readonly RECIPES_DIR='/usr/share/zorn/database'
-readonly INSTALLED_DIR='/var/lib/zorn/installed'
+readonly RECIPES_DIR='/usr/share/knapp/database'
+readonly INSTALLED_DIR='/var/lib/knapp/installed'
 
 update=${UPDATE:-0}
 
@@ -51,28 +51,28 @@ fi
 
 # Installating the commands
 
-if ! install -m 755 zorn.converge.sh /usr/bin/zorn.converge; then
-	printf "install.sh: ERROR: failed to install 'zorn.converge'\n"
+if ! install -m 755 knapp-converge.sh /usr/bin/knapp-converge; then
+	printf "install.sh: ERROR: failed to install 'knapp-converge'\n"
 	exit 1
 fi
 
-if ! install -m 755 zorn.packages.sh /usr/bin/zorn.packages; then
-	printf "install.sh: ERROR: failed to install 'zorn.packages'\n"
+if ! install -m 755 knapp-packages.sh /usr/bin/knapp-packages; then
+	printf "install.sh: ERROR: failed to install 'knapp-packages'\n"
 	exit 1
 fi
 
-if ! install -m 755 zorn.forge.sh $LIBEXEC/forge.sh; then
+if ! install -m 755 knapp-forge.sh $LIBEXEC/forge.sh; then
 	printf "install.sh: ERROR: failed to install '%s'\n" "$LIBEXEC/forge.sh"
 	exit 1
 fi
 
-if ! install -m 755 zorn.purge.sh /usr/bin/zorn.purge; then
-	printf "install.sh: ERROR: failed to install 'zorn.purge'\n"
+if ! install -m 755 knapp-purge.sh /usr/bin/knapp-purge; then
+	printf "install.sh: ERROR: failed to install 'knapp-purge'\n"
 	exit 1
 fi
 
-if ! install -m 755 zorn.info.sh /usr/bin/zorn.info; then
-	printf "install.sh: ERROR: failed to install 'zorn.info'\n"
+if ! install -m 755 knapp-info.sh /usr/bin/knapp-info; then
+	printf "install.sh: ERROR: failed to install 'knapp-info'\n"
 	exit 1
 fi
 
@@ -83,10 +83,10 @@ if ! install -m 755 lib.sh "$LIB/lib.sh"; then
 	exit 1
 fi
 
-# Base profile.zorn if desired
+# Base profile.knapp if desired
 
 if [ "$update" -eq 0 ]; then
-	cat > /etc/zorn/profile.zorn <<EOF
+	cat > /etc/knapp/profile.knapp <<EOF
 main
 {
 	linux.hostname your-hostname
@@ -102,7 +102,7 @@ main
 	build.jobs 12	
 }
 EOF
-cat > /etc/zorn/packages.zorn <<EOF
+cat > /etc/knapp/packages.knapp <<EOF
 packages
 {
 	package editor/vim
@@ -113,7 +113,7 @@ packages
 		install.overwrite no
 }
 EOF
-	printf "The installation is done! Don't forget to edit '/etc/zorn/profile.zorn' and '/etc/zorn/packages.zorn':)\n"
+	printf "The installation is done! Don't forget to edit '/etc/knapp/profile.knapp' and '/etc/knapp/packages.knapp':)\n"
 else
-	printf "Sucessfully updated zorn!\n"
+	printf "Sucessfully updated knapp!\n"
 fi

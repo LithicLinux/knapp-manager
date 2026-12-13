@@ -1,13 +1,13 @@
 #!/bin/sh
 
-# zorn.info
+# knapp-info
 #
-# This script displays information for a requested package. It reads '/usr/share/zorn/database/<package>'
+# This script displays information for a requested package. It reads '/usr/share/knapp/database/<package>'
 # to check if it exists, and them displays the avaliable information of the package (such as 
 # name, version, description, build.attributes, 
 #
-# This script reads a manifest from a package in '/var/lib/zorn/installed/<package>/manifest'
-# (e.g, '/var/lib/zorn/installed/editor/vim/manifest'), deletes each file written on it, and
+# This script reads a manifest from a package in '/var/lib/knapp/installed/<package>/manifest'
+# (e.g, '/var/lib/knapp/installed/editor/vim/manifest'), deletes each file written on it, and
 # finally delete the folder itself, purging the package from the system.
 #
 # Copyright (C) 2026 Miguel Barbosa (hltloop)
@@ -28,10 +28,10 @@ set -u
 
 # Configuration
 
-readonly DATABASE='/usr/share/zorn/database'
-readonly MANIFESTS='/var/lib/zorn/installed'
-readonly BUILD_INFO='/var/cache/zorn/installed' # BUILD_LOGS
-readonly LIB='/usr/lib/zorn/lib.sh'
+readonly DATABASE='/usr/share/knapp/database'
+readonly MANIFESTS='/var/lib/knapp/installed'
+readonly BUILD_INFO='/var/cache/knapp/installed' # BUILD_LOGS
+readonly LIB='/usr/lib/knapp/lib.sh'
 
 # Source lib
 
@@ -55,13 +55,13 @@ RESET=$(printf '\033[0m')
 main() # {{{
 {
 	if [ "$#" -eq 0 ]; then
-		printf "zorn.info: ERROR: this command must receive an argument\n"
+		printf "knapp-info: ERROR: this command must receive an argument\n"
 		exit 1
 	fi
 
 	for package in "$@"; do
 		if [ ! -e "$DATABASE/$package" ]; then
-			printf "zorn.info: ERROR: package '%s' not found\n" "$DATABASE/$package"
+			printf "knapp-info: ERROR: package '%s' not found\n" "$DATABASE/$package"
 			exit 1
 		fi
 

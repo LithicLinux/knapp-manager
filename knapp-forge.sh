@@ -1,11 +1,11 @@
 #!/bin/sh
 
-# zorn.forge
+# knapp-forge
 #
-# This script works along with 'zorn.packages' to install the packages declared
-# in 'system.packages'. Its function is read '/var/cache/zorn/exports.sh', run
-# the scripts in the '/usr/share/zorn/database/<package>/' (e.g,
-# '/usr/share/zorn/database/editor/vim/') and them commit the files from a DESTDIR 
+# This script works along with 'knapp-packages' to install the packages declared
+# in 'system.packages'. Its function is read '/var/cache/knapp/exports.sh', run
+# the scripts in the '/usr/share/knapp/database/<package>/' (e.g,
+# '/usr/share/knapp/database/editor/vim/') and them commit the files from a DESTDIR 
 # to the real filesystem.
 #
 # Copyright (C) 2026 Miguel Barbosa (hltloop)
@@ -26,10 +26,10 @@ set -u
 
 # Configuration
 
-readonly EXPORTS='/var/cache/zorn/exports.sh'
-readonly DATABASE='/usr/share/zorn/database'
-readonly MANIFESTS='/var/lib/zorn/installed'
-readonly LIB='/usr/lib/zorn/lib.sh'
+readonly EXPORTS='/var/cache/knapp/exports.sh'
+readonly DATABASE='/usr/share/knapp/database'
+readonly MANIFESTS='/var/lib/knapp/installed'
+readonly LIB='/usr/lib/knapp/lib.sh'
 
 # Source lib
 
@@ -38,7 +38,7 @@ readonly LIB='/usr/lib/zorn/lib.sh'
 read_exports() # {{{
 {
 	if [ ! -f "$EXPORTS" ]; then
-		printf "zorn.forge: ERROR: '%s' wasn't found, maybe try running 'zorn.converge'\n" "$EXPORTS"
+		printf "knapp-forge: ERROR: '%s' wasn't found, maybe try running 'knapp-converge'\n" "$EXPORTS"
 		exit 1
 	fi
 
@@ -56,16 +56,16 @@ install_package() # {{{
 	# Already installed
 	
 	if [ -e "$MANIFESTS/$1" ]; then
-		printf "zorn.forge: '%s' is already installed\n" "$1"
+		printf "knapp-forge: '%s' is already installed\n" "$1"
 		exit 0
 	fi
 
 	if [ ! -d "$DATABASE/$1" ]; then
-		printf "zorn.forge: ERROR: package '%s' not found\n" "$DATABASE/$1"
+		printf "knapp-forge: ERROR: package '%s' not found\n" "$DATABASE/$1"
 		exit 1
 	fi
 
-	printf "zorn.forge: installating '%s'\n" "$1"
+	printf "knapp-forge: installating '%s'\n" "$1"
 
 	# Temporary directory
 
@@ -73,7 +73,7 @@ install_package() # {{{
 	cd "$tmp_dir" || exit 1
 
 	if ! DESTDIR="$(mktemp -d "$tmp_dir"/destdir.XXXXXX)"; then
-		printf "zorn.forge: ERROR: failed to create DESTDIR for '%s'\n" "$1"
+		printf "knapp-forge: ERROR: failed to create DESTDIR for '%s'\n" "$1"
 	fi
 	export DESTDIR
 
@@ -83,14 +83,14 @@ install_package() # {{{
 
 	# Fetching
 	if ! sh "$DATABASE/$1/build.sh" fetch_sources; then
-		printf "zorn.forge: ERROR: fetch_sources for '%s' failed!\n" "$1"
+		printf "knapp-forge: ERROR: fetch_sources for '%s' failed!\n" "$1"
 		rm -rf "$tmp_dir"
 		exit 1
 	fi
 
 	# Prepare
 	if ! sh "$DATABASE/$1/build.sh" prepare_build; then
-		printf "zorn.forge: ERROR: prepare_build for '%s' failed!\n" "$1"
+		printf "knapp-forge: ERROR: prepare_build for '%s' failed!\n" "$1"
 		rm -rf "$tmp_dir"
 		exit 1
 	fi
@@ -99,15 +99,15 @@ install_package() # {{{
 	#
 	# Build
 	
-	if ! ZORN_BUILD_ATTRIBUTES="$3" sh "$DATABASE/$1/build.sh" build_package ; then
-		printf "zorn.forge: ERROR: build for '%s' failed!\n temporary directory wasn't removed for debugging: '%s'\n" "$1" "$tmp_dir"
+	if ! KNAPP_BUILD_ATTRIBUTES="$3" sh "$DATABASE/$1/build.sh" build_package ; then
+		printf "knapp-forge: ERROR: build for '%s' failed!\n temporary directory wasn't removed for debugging: '%s'\n" "$1" "$tmp_dir"
 		exit 1
 	fi
 
 	# Install on the destdir
 
 	if ! sh "$DATABASE/$1/build.sh" install_package; then
-		printf "zorn.forge: ERROR: install for '%s' failed!\n temporary directory wasn't removed for debugging: '%s'\n" "$1" "$tmp_dir"
+		printf "knapp-forge: ERROR: install for '%s' failed!\n temporary directory wasn't removed for debugging: '%s'\n" "$1" "$tmp_dir"
 		exit 1
 	fi
 
@@ -122,7 +122,7 @@ install_package() # {{{
 	# Manifest
 
 	if ! mkdir -p "$MANIFESTS/$1" || ! : > "$MANIFESTS/$1/manifest"; then
-		printf "zorn.forge: ERROR: failed to create '%s' manifest\n" "$1"
+		printf "knapp-forge: ERROR: failed to create '%s' manifest\n" "$1"
 		exit 1
 	fi
 
@@ -132,12 +132,12 @@ install_package() # {{{
 		filesystem_file="${destdir_file#"$DESTDIR"}"
 
 		if ! printf '%s\n' "$filesystem_file" >> "$MANIFESTS/$1/manifest"; then
-			printf "zorn.forge: FATAL: failed to append '%s' to '%s' manifest, system may be unstable!\n" "$filesystem_file" "$1"
+			printf "knapp-forge: FATAL: failed to append '%s' to '%s' manifest, system may be unstable!\n" "$filesystem_file" "$1"
 			exit 1
 		fi
 	done < "$tmp_dir/files"
 
-	printf "zorn.forge: successfully installed '%s'\n" "$1"
+	printf "knapp-forge: successfully installed '%s'\n" "$1"
 } # }}}
 
 main() # {{{

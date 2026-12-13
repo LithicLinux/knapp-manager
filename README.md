@@ -1,12 +1,14 @@
-# zorn-manager
+# knapp-manager
 
 ## Description
 
-zorn-manager is a minimal declarative package manager written in POSIX shell.
+knapp-manager is a minimal declarative package manager written in POSIX shell.
 
 ## Dependencies
 
-zorn-manager only depends on busybox or GNU Coreutils and a POSIX compatible shell.
+knapp-manager only depends on: 
+- busybox or GNU Coreutils.
+- a POSIX compatible shell.
 
 ## Installation and updating
 
@@ -24,17 +26,17 @@ UPDATE=1 ./install.sh
 
 ### Overview
 
-zorn-manager basically reads POSIX shell scripts to download, build and install packages (packages avaliable at [zorn-packages](https://github.com/hltloop/zorn-packages)).
+knapp-manager basically reads POSIX shell scripts to download, build and install packages (packages avaliable at [knapp-packages](https://github.com/LithicLinux/knapp-packages)).
 
-### zorn.converge
+### knapp-converge
 
-```zorn.converge``` reads the ```/etc/zorn/profile.zorn```, parses it, update hostname and exports the config to ```/var/cache/zorn/exports.sh``` so ```zorn.forge``` can pass it to each package ```build.sh```.
+```knapp-converge``` reads the ```/etc/knapp/profile.knapp```, parses it, update hostname and exports the config to ```/var/cache/knapp/exports.sh``` so ```knapp-forge``` can pass it to each package ```build.sh```.
 
-So after every change on the profile.zorn you must run ```zorn.converge```.
+So after every change on the profile.knapp you must run ```knapp-converge```.
 
-a ```/etc/zorn/profile.zorn``` looks like this:
+a ```/etc/knapp/profile.knapp``` looks like this:
 
-```zorn
+```knapp
 main
 {
 	linux.hostname rikka
@@ -51,13 +53,13 @@ main
 }
 ```
 
-### zorn.packages and /etc/zorn/packages.zorn
+### knapp-packages and /etc/knapp/packages.knapp
  
-```zorn.packages``` reads ```/etc/zorn/packages.zorn```, parses it and pass each package name and its attributes to ```zorn.forge```.
+```knapp-packages``` reads ```/etc/knapp/packages.knapp```, parses it and pass each package name and its attributes to ```knapp-forge```.
 
-a ```/etc/zorn/packages.zorn``` looks like this:
+a ```/etc/knapp/packages.knapp``` looks like this:
 
-```zorn
+```knapp
 packages
 {
 	package editor/vim
@@ -86,7 +88,7 @@ packages
 
 Each package has two options, which are ```build.attributes``` and ```install.overwrite```.
 
-### zorn.forge
+### knapp-forge
 
 This is the script that really install the package. It receives three parameters:
 ```sh
@@ -95,40 +97,40 @@ $2 = overwrite attribute
 $3 = build attributes
 ```
 
-It looks for ```/usr/share/zorn/database/<package-name>/build.sh``` and executes ```fetch_sources```,  ```prepare_build```,  ```build_package``` and ```install_package```.
+It looks for ```/usr/share/knapp/database/<package-name>/build.sh``` and executes ```fetch_sources```,  ```prepare_build```,  ```build_package``` and ```install_package```.
 
-Note: For more details of each step and how create your own recipes, check [zorn-packages](https://github.com/hltloop/zorn-packages).
+Note: For more details of each step and how create your own recipes, check [knapp-packages](https://github.com/LithicLinux/knapp-packages).
 
-```zorn.forge``` first install the package on a DESTDIR for two reasons:
+```knapp-forge``` first install the package on a DESTDIR for two reasons:
 1. System security: If the installation fails halfway through the user doesn't have a incomplete package in the filesystem.
 2. Manifest recording: With this approach it's easier and more practical recording packages manifests.
 
 After everything succeeds it copies everything to the filesystem using ```rsync```. If the package has ```install.overwrite yes``` rsync will NOT preserve existing files.
 
 So if you have:
-```zorn
+```knapp
 	package editor/vim
 		build.attributes wayland
 		install.overwrite yes
 ```
-in your ```/etc/zorn/packages.zorn```, zorn.forge will run ```/usr/share/zorn/database/editor/vim/build.sh``` functions, building the package with wayland support and overwriting any file that already exists.
+in your ```/etc/knapp/packages.knapp```, knapp-forge will run ```/usr/share/knapp/database/editor/vim/build.sh``` functions, building the package with wayland support and overwriting any file that already exists.
 
-### zorn.purge
+### knapp-purge
 
 This script function is remove package(s) from the filesystem by reading its manifest, deleting each file on it, and them deleting the manifest itself, e.g.:
 
 ```sh
-$ zorn.purge editor/vim 
-# the previous command is going to read /var/lib/zorn/installed/editor/vim/manifest
+$ knapp-purge editor/vim 
+# the previous command is going to read /var/lib/knapp/installed/editor/vim/manifest
 # it also supports multiple packages
-$ zorn.purge editor/vim editor/nano
+$ knapp-purge editor/vim editor/nano
 ```
 
-### zorn.info
+### knapp-info
 
 As the name suggests, this script display packages information, e.g.:
 ```sh
-$ zorn.info system/consolation
+$ knapp-info system/consolation
 
 system/consolation 0.0.10 [installed]
 Consolation is a daemon that provide copy-paste and scrolling support to the linux console.
@@ -141,7 +143,7 @@ $
 
 Or if the package isn't installed:
 ```sh
-$ zorn.info build/bison
+$ knapp-info build/bison
 
 build/bison 3.8.2 [not installed]
 GNU Automake is a software development tool to automate parts of the compilation process. It eases common compilation problems. For example, it points to needed dependencies.

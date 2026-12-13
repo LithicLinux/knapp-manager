@@ -1,9 +1,9 @@
 #!/bin/sh
 
-# zorn.purge
+# knapp-purge
 #
-# This script reads a manifest from a package in '/var/lib/zorn/installed/<package>/manifest'
-# (e.g, '/var/lib/zorn/installed/editor/vim/manifest'), deletes each file written on it, and
+# This script reads a manifest from a package in '/var/lib/knapp/installed/<package>/manifest'
+# (e.g, '/var/lib/knapp/installed/editor/vim/manifest'), deletes each file written on it, and
 # finally delete the folder itself, purging the package from the system.
 #
 # Copyright (C) 2026 Miguel Barbosa (hltloop)
@@ -24,8 +24,8 @@ set -u
 
 # Configuration
 
-readonly MANIFESTS='/var/lib/zorn/installed'
-readonly LIB='/usr/lib/zorn/lib.sh'
+readonly MANIFESTS='/var/lib/knapp/installed'
+readonly LIB='/usr/lib/knapp/lib.sh'
 
 # Source lib.sh
 
@@ -38,7 +38,7 @@ purge_package() # {{{
 	# Must have an argument
 	
 	if [ "$#" -eq 0 ]; then
-		printf 'zorn.purge: ERROR: this command must receive an argument\n'
+		printf 'knapp-purge: ERROR: this command must receive an argument\n'
 		exit 1
 	fi
 
@@ -47,7 +47,7 @@ purge_package() # {{{
 	for package in "$@"; do
 		case $package in
 			*'.'*)
-				printf "zorn.purge: ERROR: use a valid package name\n"
+				printf "knapp-purge: ERROR: use a valid package name\n"
 				exit 1
 				;;
 		esac
@@ -55,22 +55,22 @@ purge_package() # {{{
 		manifest="$MANIFESTS/$package/manifest"
 	
 		if [ ! -e "$manifest" ]; then
-			printf "zorn.purge: ERROR: package '%s' isn't installed\n" "$package"
+			printf "knapp-purge: ERROR: package '%s' isn't installed\n" "$package"
 			exit 1
 		fi
 
 		while IFS= read -r file; do
-			printf "zorn.purge: removing '%s'...\n" "$file"
+			printf "knapp-purge: removing '%s'...\n" "$file"
 			if ! rm "$file"; then
-				printf "zorn.purge: FATAL: failed to remove '%s'! System may be unstable\n" "$file"
+				printf "knapp-purge: FATAL: failed to remove '%s'! System may be unstable\n" "$file"
 				exit 1
 			fi
 		done < "$manifest"
 
 		if rm -rf "$MANIFESTS/$package"; then
-			printf "zorn.purge: successfully purged '%s' from your system\n" "$package"
+			printf "knapp-purge: successfully purged '%s' from your system\n" "$package"
 		else
-			printf "zorn.purge: ERROR: failed to remove manifest for '%s'\n" "$package"
+			printf "knapp-purge: ERROR: failed to remove manifest for '%s'\n" "$package"
 			exit 1
 		fi
 	done

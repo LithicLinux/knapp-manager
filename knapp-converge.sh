@@ -1,9 +1,9 @@
 #!/bin/sh
 
-# zorn.converge
+# knapp-converge
 #
-# This script reads '/etc/zorn/profile.zorn', parse it, validate the 
-# configuration, and then save to '/var/cache/zorn/exports.sh'.
+# This script reads '/etc/knapp/profile.knapp', parse it, validate the 
+# configuration, and then save to '/var/cache/knapp/exports.sh'.
 #
 # Copyright (C) 2026 Miguel Barbosa (hltloop)
 # This program is free software: you can redistribute it and/or modify
@@ -23,9 +23,9 @@ set -u
 
 # Configuration
 
-readonly PROFILE='/etc/zorn/profile.zorn'
-readonly EXPORTS='/var/cache/zorn/exports.sh'
-readonly LIB='/usr/lib/zorn/lib.sh'
+readonly PROFILE='/etc/knapp/profile.knapp'
+readonly EXPORTS='/var/cache/knapp/exports.sh'
+readonly LIB='/usr/lib/knapp/lib.sh'
 
 # Source lib.sh
 
@@ -60,7 +60,7 @@ jobs=''
 check_profile() # {{{
 {
 	if [ ! -e "$PROFILE" ]; then
-		printf "zorn.converge: ERROR: '%s' not found\n" "$PROFILE"
+		printf "knapp-converge: ERROR: '%s' not found\n" "$PROFILE"
 		exit 1
 	fi
 } # }}}
@@ -74,14 +74,14 @@ parse_field() # {{{
 	case $command in
 		"$1")
 			if [ "$inside_braces" -eq 0 ]; then
-				printf "zorn.converge: ERROR: field '%s' outside braces\n" "$1"
+				printf "knapp-converge: ERROR: field '%s' outside braces\n" "$1"
 				exit 1
 			fi
 
 			eval "field_found=\$$3"
 
 			if [ "$field_found" -eq 1 ]; then
-				printf "zorn.converge: ERROR: %s: duplicated '%s'\n" "$line_number" "$1"
+				printf "knapp-converge: ERROR: %s: duplicated '%s'\n" "$line_number" "$1"
 				exit 1
 			fi
 
@@ -98,7 +98,7 @@ check_field() # {{{
 {
 	eval field_found="\$$2"
 	if [ "$field_found" -eq 0 ]; then
-		printf "zorn.converge: ERROR: missing '%s' field\n" "$1"
+		printf "knapp-converge: ERROR: missing '%s' field\n" "$1"
 		exit 1
 	fi
 } # }}}
@@ -110,17 +110,17 @@ parse_configuration() # {{{
 	last_line="$(tail -1 "$PROFILE")"
 
 	if [ "$first_line" != 'main' ]; then
-		printf "zorn.converge: ERROR: 1: expected 'main' but got '%s'\n" "$first_line"
+		printf "knapp-converge: ERROR: 1: expected 'main' but got '%s'\n" "$first_line"
 		exit 1
 	fi
 
 	if [ "$second_line" != '{' ]; then
-		printf "zorn.converge: ERROR: 2: expected '{' but got '%s'\n" "$second_line"
+		printf "knapp-converge: ERROR: 2: expected '{' but got '%s'\n" "$second_line"
 		exit 1
 	fi
 
 	if [ "$last_line" != '}' ]; then
-		printf "zorn.converge: ERROR: %s: expected '}' but got '%s'\n" "$(wc -l < "$PROFILE")" "$last_line"
+		printf "knapp-converge: ERROR: %s: expected '}' but got '%s'\n" "$(wc -l < "$PROFILE")" "$last_line"
 		exit 1
 	fi
 	
@@ -150,7 +150,7 @@ parse_configuration() # {{{
 			'linux.hostname'|'build.prefix'|'build.c.compiler'|'build.c.flags'|'build.cxx.compiler'|'build.cxx.flags'|'build.jobs')
 				;;
 			*)
-				printf "zorn.converge: ERROR: %s: unrecognized field '%s'\n" "$line_number" "$command"
+				printf "knapp-converge: ERROR: %s: unrecognized field '%s'\n" "$line_number" "$command"
 				exit 1
 				;;
 		esac
@@ -180,7 +180,7 @@ check_and_save_configuration() # {{{
 {
 	case $jobs in
 		''|*[!0-9]*|0)
-			printf "zorn.converge: ERROR: invalid 'build.jobs' value\n"
+			printf "knapp-converge: ERROR: invalid 'build.jobs' value\n"
 			exit 1
 			;;
 	esac
@@ -189,25 +189,25 @@ check_and_save_configuration() # {{{
 		'/'*)
 			;;
 		*)
-			printf "zorn.converge: ERROR: 'build.prefix' must be an absolute path\n"
+			printf "knapp-converge: ERROR: 'build.prefix' must be an absolute path\n"
 			exit 1
 			;;
 	esac
 
 	case $hostname in
 		'-'*|''|*[!a-zA-Z0-9-]*)
-			printf "zorn.converge: ERROR: invalid 'linux.hostname' value\n"
+			printf "knapp-converge: ERROR: invalid 'linux.hostname' value\n"
 			exit 1
 			;;
 	esac
 
 	if ! command -v "$c_compiler" >/dev/null 2>&1; then
-		printf "zorn.converge: ERROR: invalid 'build.c.compiler' value\n"
+		printf "knapp-converge: ERROR: invalid 'build.c.compiler' value\n"
 		exit 1
 	fi
 
 	if ! command -v "$cxx_compiler" >/dev/null 2>&1; then
-		printf "zorn.converge: ERROR: invalid 'build.cxx.compiler' value\n"
+		printf "knapp-converge: ERROR: invalid 'build.cxx.compiler' value\n"
 		exit 1
 	fi
 
@@ -221,12 +221,12 @@ check_and_save_configuration() # {{{
 
 	echo "$hostname" > /etc/hostname
 	if ! hostname "$hostname"; then
-		printf "zorn.converge: failed to set hostname\n"
+		printf "knapp-converge: failed to set hostname\n"
 		exit 1
 	fi
 
 	if ! mkdir -p "$(dirname "$EXPORTS")"; then
-		printf "zorn.converge: failed to create '%s'\n" "$(dirname "$EXPORTS")"
+		printf "knapp-converge: failed to create '%s'\n" "$(dirname "$EXPORTS")"
 		exit 1
 	fi
 
@@ -250,7 +250,7 @@ main() # {{{
 	parse_configuration
 	check_and_save_configuration
 	
-	printf "zorn.converge: successfully converged your system\n"
+	printf "knapp-converge: successfully converged your system\n"
 } # }}}
 
 main

@@ -1,8 +1,8 @@
 #!/bin/sh
 
-# zorn.packages
+# knapp-packages
 #
-# This script function is read '/var/cache/zorn/exports.sh', and them
+# This script function is read '/var/cache/knapp/exports.sh', and them
 # install/remove the necessary packages.
 #
 # Copyright (C) 2026 Miguel Barbosa (hltloop)
@@ -21,9 +21,9 @@
 
 # Configuration
 
-readonly PACKAGES='/etc/zorn/packages.zorn'
-readonly INSTALL_COMMAND='/usr/libexec/zorn/forge.sh'
-readonly LIB='/usr/lib/zorn/lib.sh'
+readonly PACKAGES='/etc/knapp/packages.knapp'
+readonly INSTALL_COMMAND='/usr/libexec/knapp/forge.sh'
+readonly LIB='/usr/lib/knapp/lib.sh'
 
 # Source lib.sh
 
@@ -42,7 +42,7 @@ package_overwrite=
 check_packages() # {{{
 {
 	if [ ! -e "$PACKAGES" ]; then
-		printf "zorn.packages: ERROR: '%s' not found\n" "$PACKAGES"
+		printf "knapp-packages: ERROR: '%s' not found\n" "$PACKAGES"
 		exit 1
 	fi
 } # }}}
@@ -52,7 +52,7 @@ install_package() # {{{
 	[ -z "$current_package" ] && return 0
 	
 	if [ -z "$package_overwrite" ]; then
-		printf "zorn.packages: ERROR: %s: 'install.overwrite' field is obligatory\n" "$line_number"
+		printf "knapp-packages: ERROR: %s: 'install.overwrite' field is obligatory\n" "$line_number"
 		exit 1
 	fi
 	
@@ -68,7 +68,7 @@ install_package() # {{{
 		fi
 		;;
 	*)
-		printf "zorn.packages: ERROR: %s: 'install.overwrite' only arguments must be 'yes' or 'no'\n" "$line_number"
+		printf "knapp-packages: ERROR: %s: 'install.overwrite' only arguments must be 'yes' or 'no'\n" "$line_number"
 		exit 1
 		;;	
 	esac
@@ -81,17 +81,17 @@ parse_packages() # {{{
 	last_line="$(tail -1 "$PACKAGES")"
 
 	if [ "$first_line" != 'packages' ]; then
-		printf "zorn.packages: ERROR: 1: expected 'packages' but got '%s'\n" "$first_line"
+		printf "knapp-packages: ERROR: 1: expected 'packages' but got '%s'\n" "$first_line"
 		exit 1
 	fi
 
 	if [ "$second_line" != '{' ]; then
-		printf "zorn.packages: ERROR: 2: expected '{' but got '%s'\n" "$second_line"
+		printf "knapp-packages: ERROR: 2: expected '{' but got '%s'\n" "$second_line"
 		exit 1
 	fi
 
 	if [ "$last_line" != '}' ]; then
-		printf "zorn.packages: ERROR: %s: expected '}' but got '%s'\n" "$(wc -l "$PACKAGES")" "$last_line"
+		printf "knapp-packages: ERROR: %s: expected '}' but got '%s'\n" "$(wc -l "$PACKAGES")" "$last_line"
 		exit 1
 	fi
 
@@ -107,7 +107,7 @@ parse_packages() # {{{
 				;;
 			'package')
 				if [ -z "$argument" ]; then
-					printf 'zorn.packages: ERROR: %s: unspecified package\n' "$line_number"
+					printf 'knapp-packages: ERROR: %s: unspecified package\n' "$line_number"
 					exit 1
 				fi
 
@@ -135,7 +135,7 @@ main() # {{{
 	check_root
 	parse_packages
 	
-	printf "zorn.packages: sucessfully installed the packages to your system\n"
+	printf "knapp-packages: sucessfully installed the packages to your system\n"
 } # }}}
 
 main
