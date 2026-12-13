@@ -37,10 +37,6 @@ readonly LIB='/usr/lib/knapp/lib.sh'
 
 . "$LIB"
 
-# Package values
-
-status='not installed'
-
 # Colors
 
 BOLD=$(printf '\033[1m')
@@ -64,6 +60,8 @@ main() # {{{
 			printf "knapp-info: ERROR: package '%s' not found\n" "$DATABASE/$package"
 			exit 1
 		fi
+
+		status='not installed'
 
 		if [ -e "$MANIFESTS/$package" ]; then
 			status='installed'
