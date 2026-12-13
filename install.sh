@@ -99,7 +99,7 @@ main
 	build.cxx.compiler clang++	
 	build.cxx.flags -O2 -march=native
 
-	build.jobs 12	
+	build.jobs 6
 }
 EOF
 cat > /etc/knapp/packages.knapp <<EOF
@@ -113,7 +113,7 @@ packages
 		install.overwrite no
 }
 EOF
-	printf "The installation is done! Don't forget to edit '/etc/knapp/profile.knapp' and '/etc/knapp/packages.knapp':)\n"
+	printf "The installation is done! Don't forget to edit '/etc/knapp/profile.knapp' and '/etc/knapp/packages.knapp' :)\n"
 else
 	printf "Sucessfully updated knapp!\n"
 fi
