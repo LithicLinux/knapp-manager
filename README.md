@@ -7,8 +7,10 @@ knapp-manager is a minimal declarative package manager written in POSIX shell.
 ## Dependencies
 
 knapp-manager only depends on: 
+
 - busybox or GNU Coreutils.
 - a POSIX compatible shell.
+- rsync.
 
 ## Installation and updating
 
