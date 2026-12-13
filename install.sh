@@ -106,11 +106,8 @@ cat > /etc/knapp/packages.knapp <<EOF
 packages
 {
 	package editor/vim
-		build.attributes ncurses
+		build.attributes cscope
 		install.overwrite yes
-
-	package lib/libxa
-		install.overwrite no
 }
 EOF
 	printf "The installation is done! Don't forget to edit '/etc/knapp/profile.knapp' and '/etc/knapp/packages.knapp' :)\n"
