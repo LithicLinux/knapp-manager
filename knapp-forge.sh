@@ -114,9 +114,9 @@ install_package() # {{{
 	# Installing on the filesystem
 
 	if [ "$OVERWRITE" -eq 0 ]; then
-		rsync -rl --ignore-existing "$DESTDIR"/ /
+		rsync -rlK --ignore-existing "$DESTDIR"/ /
 	else
-		rsync -rl "$DESTDIR"/ /
+		rsync -rlK "$DESTDIR"/ /
 	fi
 
 	# Manifest
